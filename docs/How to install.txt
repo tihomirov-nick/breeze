@@ -1,0 +1,62 @@
+BREEZE
+======
+
+INSTALLING
+Open Breeze right from this window. It moves itself to the Applications
+folder and restarts from there. Without administrator rights, Breeze goes
+to the Applications folder inside your home folder. Once it runs, its icon
+appears in the menu bar at the top right of the screen.
+
+You can also install Breeze by hand. Drag its icon onto the Applications
+folder next to it and launch Breeze from the Applications folder.
+
+IF macOS WON'T OPEN THE APP
+The app isn't notarized by Apple, so on the first launch macOS may show
+a warning ("cannot verify the developer" or "Apple could not verify it is free
+of malware"). You only need to allow it once.
+
+  • On macOS 15 and later, close the warning with "Done", open System
+    Settings, go to Privacy & Security, scroll down, click "Open Anyway"
+    next to Breeze and confirm.
+
+  • On macOS 14, right-click Breeze in Finder, choose "Open", then click
+    "Open" again in the warning.
+
+  • If that didn't help, drag Breeze onto the Applications folder, open
+    Terminal and run:
+        xattr -dr com.apple.quarantine /Applications/Breeze.app
+
+FAN CONTROL
+Breeze shows the temperatures and the speed of each fan right away. To set
+the speeds itself it needs a small helper that runs as the system: turn on
+"Control the fans" in Settings (⌘,), and macOS asks for an administrator
+password once. Until then Breeze only shows what it would set. Whenever
+Breeze quits, hangs or the Mac sleeps, the helper gives the fans back to
+macOS. "Remove" next to the helper in Settings uninstalls it.
+
+THE MENU BAR ICON
+A click on the icon opens Breeze's panel. A right click or a Control-click
+opens the menu: settings, checking for updates, About and Quit.
+
+LANGUAGE
+Breeze works in Russian and English. In Settings (⌘,) choose "Same as
+System", "Русский" or "English". With "Same as System" Breeze takes the
+first suitable language from the list in System Settings > General >
+Language & Region. A new language takes effect after a restart, and the
+"Restart" button appears right under the choice.
+
+UPDATES
+Breeze looks for a new version on GitHub at launch, every three hours and
+after the Mac wakes up. It downloads a new version by itself, checks its
+signature and installs it when Breeze is idle. With "Install updates
+automatically" turned off in Settings, the icon gets a dot instead, and
+Breeze's panel shows a card with "Later" and "Update".
+
+OPEN AT LOGIN
+Breeze opens at login to install updates on time. To stop it, turn off
+"Open at login" in Settings.
+
+REQUIREMENTS
+macOS 14 or later, a Mac with Apple Silicon or Intel. Tested only on
+a MacBook Pro with M4 Pro (Mac16,8) and macOS 26. The helper runs as root
+and writes to the SMC; you install it at your own risk.
