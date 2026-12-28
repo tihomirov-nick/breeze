@@ -42,8 +42,6 @@ ARCHS=arm64 ./scripts/build_app.sh
 open build/Breeze.app
 ```
 
-Тест `testNumbersMatchSingleReads` дважды читает настоящие датчики и может упасть, если Mac в этот момент быстро греется. Запустите `swift test` еще раз
-
 Без `ARCHS` скрипт собирает универсальную версию для Apple Silicon и Intel
 
 Датчики и движок можно посмотреть и без приложения, эти команды ничего не пишут в SMC:

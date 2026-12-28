@@ -106,21 +106,37 @@ final class MonitorTests: XCTestCase {
 
 /// The batch read gives what one key at a time gives.
 final class SMCBatchTests: XCTestCase {
+    /// The SMC renews its values about once a second, and a core can jump by several degrees at once. So each batch is
+    /// read between two passes of single reads and must equal one of them exactly; a key renewed in between gets
+    /// another round. A batch that mixes keys up or decodes them wrong matches in no round.
     func testNumbersMatchSingleReads() throws {
         guard let smc = try? SMC() else { throw XCTSkip("no SMC") }
-        let catalog = SensorCatalog.discover(smc)
-        let keys = catalog.keys.compactMap(smc.resolve)
-        XCTAssertEqual(keys.count, catalog.keys.count)
-        let batch = smc.numbers(keys)
-        var missing: [String] = []
-        for (key, value) in zip(keys, batch) {
-            guard let single = smc.number(key.key) else { continue }
-            if value == nil { missing.append(key.key); continue }
-            XCTAssertEqual(value!, single, accuracy: 3, key.key)
-        }
-        XCTAssertEqual(missing, [])
+        let growing = GrowingCatalog.discover(smc)
+        // The keys asleep now as well: they are read the same way, and the GPU has its group even while it sleeps.
+        let names = growing.catalog.keys + growing.waiting
+        let catalog = SensorCatalog(keys: names)
+        let keys = names.compactMap(smc.resolve)
+        XCTAssertEqual(keys.count, names.count)
         XCTAssertNotNil(catalog.groups[Sensor.gpu])
-        let summary = catalog.summarize(Dictionary(uniqueKeysWithValues: zip(keys.map(\.key), batch).compactMap { k, v in v.map { (k, $0) } }))
-        XCTAssertNotNil(summary[Sensor.gpu])
+
+        var unmatched = Set(names), last: [String: String] = [:], batch: [Double?] = []
+        for _ in 0 ..< 8 where !unmatched.isEmpty {
+            let before = keys.map { smc.number($0.key) }
+            batch = smc.numbers(keys)
+            let after = keys.map { smc.number($0.key) }
+            XCTAssertEqual(batch.count, keys.count)
+            for (i, value) in batch.enumerated() {
+                if value == before[i] || value == after[i] {
+                    unmatched.remove(keys[i].key)
+                } else {
+                    last[keys[i].key] = "\(String(describing: before[i])), batch \(String(describing: value)), \(String(describing: after[i]))"
+                }
+            }
+        }
+        XCTAssertTrue(unmatched.isEmpty, unmatched.sorted().map { "\($0): \(last[$0] ?? "")" }.joined(separator: "; "))
+
+        // Every group, the GPU among them, gets its number from the batch.
+        let values = Dictionary(uniqueKeysWithValues: zip(keys.map(\.key), batch).compactMap { k, v in v.map { (k, $0) } })
+        XCTAssertEqual(Set(catalog.summarize(values).keys), Set(catalog.groups.keys))
     }
 }
